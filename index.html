@@ -1,0 +1,365 @@
+<!-- Chosen Palette: Brilliant Blues -->
+<!-- Application Structure Plan: The application is designed as an interactive dashboard with a sticky top navigation for non-linear exploration. This structure allows users, such as faculty or administrators, to jump directly to sections relevant to their interests (e.g., student data vs. instructor workload). The core of the application is interactivity: users can filter data by different student cohorts, which dynamically updates both charts and explanatory text. This transforms the static report into an explorable tool, fostering deeper understanding by allowing users to ask "what-if" questions and see immediate results. This user-driven flow is more effective for synthesis than a passive, linear report. -->
+<!-- Visualization & Content Choices: 1. Overview Section: Uses static KPI cards (HTML/CSS) to inform and grab attention with key stats. 2. Student Impact Section: Uses Bar Charts (Chart.js/Canvas) to compare outcomes. The key interaction is a dropdown filter to change the displayed data, allowing for comparison across different scenarios. This was chosen to make the data feel dynamic and explorable. 3. Instructor Perspective: A stacked bar chart (Chart.js/Canvas) is used to compare the distribution of effort, clearly illustrating the *shift* in workload. 4. Implementation Models: An interactive diagram (HTML/CSS) with clickable tabs is used to organize and present different grading models. This is more engaging than a static list and allows for focused learning. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Dashboard: Alternative Grading Systems</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F0F4F8; /* Light blue-gray background */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+        nav a.active {
+            color: #00A6FB;
+            font-weight: 600;
+            border-bottom-color: #00A6FB;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="bg-[#003554] text-white p-4 text-center sticky top-0 z-20 shadow-lg">
+        <h1 class="text-2xl font-bold">Alternative Grading Systems: Interactive Dashboard</h1>
+    </header>
+
+    <nav class="bg-white/80 backdrop-blur-md shadow-md sticky top-[60px] z-20">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-center items-center space-x-4 sm:space-x-8">
+                <a href="#overview" class="py-3 px-2 text-gray-600 border-b-2 border-transparent hover:text-[#00A6FB] hover:border-[#00A6FB] transition-colors duration-300">Overview</a>
+                <a href="#student-impact" class="py-3 px-2 text-gray-600 border-b-2 border-transparent hover:text-[#00A6FB] hover:border-[#00A6FB] transition-colors duration-300">Student Impact</a>
+                <a href="#instructor-perspective" class="py-3 px-2 text-gray-600 border-b-2 border-transparent hover:text-[#00A6FB] hover:border-[#00A6FB] transition-colors duration-300">Instructor Perspective</a>
+                <a href="#models" class="py-3 px-2 text-gray-600 border-b-2 border-transparent hover:text-[#00A6FB] hover:border-[#00A6FB] transition-colors duration-300">Implementation</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-4 md:p-8 max-w-7xl">
+
+        <section id="overview" class="py-12">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-[#006494]">The Case for a New Approach</h2>
+                <p class="mt-2 text-md text-gray-600 max-w-3xl mx-auto">Traditional grading systems often prioritize points over proficiency, leading to student anxiety and shallow learning. This dashboard explores the data behind alternative models that focus on mastery and growth.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <div class="text-5xl font-extrabold text-[#00A6FB]">41%</div>
+                    <p class="mt-2 text-gray-600 font-semibold">of students in traditional courses feel their grade accurately reflects learning.</p>
+                </div>
+                <div class="bg-[#003554] text-white p-6 rounded-lg shadow-lg">
+                    <div class="text-5xl font-extrabold text-white">72%</div>
+                    <p class="mt-2 font-semibold">of students in mastery-based courses feel their grade accurately reflects learning.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <div class="text-5xl font-extrabold text-[#00A6FB]">-50%</div>
+                    <p class="mt-2 text-gray-600 font-semibold">Reduction in end-of-semester grade disputes with mastery-based systems.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="student-impact" class="py-12">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-[#006494]">Deep Dive: The Impact on Students</h2>
+                <p class="mt-2 text-md text-gray-600 max-w-3xl mx-auto">Alternative grading directly influences student behavior, skill acquisition, and well-being. Use the filter below to explore how outcomes can vary across different course levels.</p>
+            </div>
+            <div class="flex justify-center mb-8">
+                <div class="w-full max-w-xs">
+                    <label for="cohort-filter" class="block text-sm font-medium text-gray-700 mb-1">Select Student Cohort:</label>
+                    <select id="cohort-filter" class="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#0582CA] focus:border-[#0582CA]">
+                        <option value="all" selected>All Students (Aggregate)</option>
+                        <option value="first_year">First-Year Foundational</option>
+                        <option value="senior_capstone">Senior Capstone Design</option>
+                    </select>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-xl font-semibold text-center mb-4 text-[#003554]">Final Project Skill Proficiency</h3>
+                        <div class="chart-container">
+                            <canvas id="skillChart"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-2 text-[#003554]">Analysis</h3>
+                        <p id="skill-analysis-text" class="text-gray-600"></p>
+                    </div>
+                </div>
+                <hr class="my-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                     <div>
+                        <h3 class="text-xl font-semibold text-center mb-4 text-[#003554]">Student-Reported Anxiety Levels</h3>
+                        <div class="chart-container">
+                            <canvas id="anxietyChart"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-2 text-[#003554]">Analysis</h3>
+                        <p id="anxiety-analysis-text" class="text-gray-600"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="instructor-perspective" class="py-12">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-[#006494]">The Instructor Perspective: A Shift in Effort</h2>
+                <p class="mt-2 text-md text-gray-600 max-w-3xl mx-auto">Mastery-based grading reallocates instructor time from clerical tasks to meaningful pedagogical interactions, changing the nature of the workload rather than simply increasing it.</p>
+            </div>
+             <div class="bg-white p-6 rounded-lg shadow-lg">
+                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-xl font-semibold text-center mb-4 text-[#003554]">Distribution of Instructor Time</h3>
+                        <div class="chart-container">
+                            <canvas id="workloadChart"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-2 text-[#003554]">Key Takeaways</h3>
+                        <ul class="space-y-4 text-gray-600">
+                           <li class="flex items-start"><span class="text-[#00A6FB] font-bold mr-2">›</span>Time shifts from calculating points ('Initial Grading') to guiding learning ('Formative Feedback').</li>
+                           <li class="flex items-start"><span class="text-[#00A6FB] font-bold mr-2">›</span>Clearer criteria and multiple attempts drastically reduce time spent on grade appeals and disputes.</li>
+                           <li class="flex items-start"><span class="text-[#00A6FB] font-bold mr-2">›</span>The focus on feedback fosters more productive student consultations and office hour visits.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="models" class="py-12">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-[#006494]">Practical Implementation Models</h2>
+                <p class="mt-2 text-md text-gray-600 max-w-3xl mx-auto">There is no single "mastery" system. Several models can be adapted to fit different courses. Click a model to learn more about its core principles.</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <div class="flex flex-col md:flex-row -mb-px">
+                     <button class="tab-button active p-4 font-semibold border-b-4 border-[#00A6FB] text-[#00A6FB]" data-target="specs-grading">Specifications Grading</button>
+                     <button class="tab-button p-4 font-semibold border-b-4 border-transparent text-gray-500" data-target="competency-based">Competency-Based</button>
+                     <button class="tab-button p-4 font-semibold border-b-4 border-transparent text-gray-500" data-target="ungrading">Ungrading</button>
+                </div>
+                <div class="pt-6">
+                    <div class="tab-content" id="specs-grading">
+                        <h3 class="text-xl font-semibold text-[#003554]">Specifications Grading</h3>
+                        <p class="mt-2 text-gray-600">This model uses a pass/fail approach on individual assignments and assessments. Students must meet a pre-defined set of "specifications" to pass. Final grades are often determined by the number of assignments successfully completed to specification, sometimes bundled into grade tiers (e.g., complete all 'B' level assignments to earn a 'B').</p>
+                        <ul class="mt-4 space-y-2 list-disc list-inside text-gray-600">
+                            <li><strong>Best for:</strong> Courses with clear, objective outcomes like programming, circuit design labs, or technical writing.</li>
+                            <li><strong>Key Benefit:</strong> Extremely clear expectations for students and reduces grading subjectivity.</li>
+                        </ul>
+                    </div>
+                    <div class="tab-content hidden" id="competency-based">
+                        <h3 class="text-xl font-semibold text-[#003554]">Competency-Based Grading</h3>
+                        <p class="mt-2 text-gray-600">The course is broken down into a set of "competencies" or learning outcomes. Students must demonstrate mastery of each competency, often on a scale (e.g., Not Yet, Developing, Proficient). They are given multiple opportunities to demonstrate proficiency. The final grade is based on the number of competencies mastered at a certain level.</p>
+                         <ul class="mt-4 space-y-2 list-disc list-inside text-gray-600">
+                            <li><strong>Best for:</strong> Project-based courses or curricula where skills build sequentially.</li>
+                            <li><strong>Key Benefit:</strong> Provides a granular view of a student's strengths and weaknesses.</li>
+                        </ul>
+                    </div>
+                    <div class="tab-content hidden" id="ungrading">
+                        <h3 class="text-xl font-semibold text-[#003554]">Ungrading / De-Grading</h3>
+                        <p class="mt-2 text-gray-600">This approach removes instructor-assigned grades on individual assignments entirely, focusing exclusively on qualitative feedback and dialogue. The final course grade is determined collaboratively through student self-evaluation, portfolios, and instructor-student conferences, where they justify the grade they believe they've earned based on their learning and engagement.</p>
+                         <ul class="mt-4 space-y-2 list-disc list-inside text-gray-600">
+                            <li><strong>Best for:</strong> Advanced seminars, design projects, and research-oriented courses where process and reflection are key.</li>
+                            <li><strong>Key Benefit:</strong> Maximizes intrinsic motivation and student ownership of learning.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center mt-12 py-8 border-t border-gray-300">
+        <p class="text-gray-600 max-w-3xl mx-auto">This interactive dashboard synthesizes findings on alternative grading to support informed pedagogical decisions within the Computer Engineering department.</p>
+    </footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const primaryColor = '#00A6FB';
+        const secondaryColor = '#0582CA';
+
+        const tooltipTitleCallback = {
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        title: function(tooltipItems) {
+                            const item = tooltipItems[0];
+                            let label = item.chart.data.labels[item.dataIndex];
+                            if (Array.isArray(label)) {
+                                return label.join(' ');
+                            }
+                            return label;
+                        }
+                    }
+                }
+            }
+        };
+
+        const appData = {
+            all: {
+                skill: [98, 92, 68],
+                anxiety: [32, 78],
+                skillText: "Across all course levels, mastery-based grading shows a significant uplift in students demonstrating advanced skills. The opportunity to iterate and revise allows students to move beyond basic requirements and engage with more complex, creative solutions, which is vital for engineering innovation.",
+                anxietyText: "On average, students in mastery-based courses report substantially lower levels of grade-related stress. This improved mental well-being allows for greater focus on complex problem-solving rather than on point accumulation."
+            },
+            first_year: {
+                skill: [95, 85, 45],
+                anxiety: [45, 85],
+                skillText: "In foundational courses, mastery grading helps solidify core concepts. While the leap to advanced solutions is less pronounced than in senior courses, there is a marked improvement in the correct application of standard engineering principles.",
+                anxietyText: "First-year students, often new to university pressures, show the most dramatic reduction in anxiety. Removing the high-stakes nature of early exams helps build confidence and a growth mindset from the start of their academic career."
+            },
+            senior_capstone: {
+                skill: [100, 98, 82],
+                anxiety: [25, 65],
+                skillText: "For senior design projects, the impact is profound. Given the freedom to fail and revise, students are more ambitious, tackle harder problems, and produce more polished, innovative final products. The model aligns perfectly with real-world iterative design cycles.",
+                anxietyText: "Senior students, while still feeling pressure, report that mastery grading allows them to focus on the quality of their project rather than fearing a single misstep will jeopardize their final grade. Stress shifts from 'getting the grade' to 'building a great project'."
+            }
+        };
+        
+        // Chart configurations
+        const skillChartConfig = {
+            type: 'bar',
+            data: {
+                labels: ['Met Requirements', 'Used Standard Approaches', 'Demonstrated Advanced Solutions'],
+                datasets: [{
+                    label: 'Mastery-Based Grading',
+                    data: [],
+                    backgroundColor: primaryColor,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+                ...tooltipTitleCallback,
+                scales: { x: { beginAtZero: true, max: 100, title: { display: true, text: '% of Students' } } },
+                plugins: { ...tooltipTitleCallback.plugins, legend: { display: false } }
+            }
+        };
+
+        const anxietyChartConfig = {
+            type: 'bar',
+            data: {
+                labels: ['Mastery-Based', 'Traditional'],
+                datasets: [{
+                    label: 'Students Reporting High Anxiety',
+                    data: [],
+                    backgroundColor: [primaryColor, '#cbd5e1'],
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                 ...tooltipTitleCallback,
+                scales: { y: { beginAtZero: true, max: 100, title: { display: true, text: '% of Students' } } },
+                plugins: { ...tooltipTitleCallback.plugins, legend: { display: false } }
+            }
+        };
+
+        const workloadChartConfig = {
+            type: 'bar',
+            data: {
+                labels: ['Traditional System', 'Mastery-Based System'],
+                datasets: [
+                    { label: 'Initial Grading', data: [50, 20], backgroundColor: '#0582CA' },
+                    { label: 'Formative Feedback', data: [20, 45], backgroundColor: '#00A6FB' },
+                    { label: 'Meetings', data: [15, 33], backgroundColor: '#90e0ef' },
+                    { label: 'Grade Disputes', data: [15, 2], backgroundColor: '#003554' }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                ...tooltipTitleCallback,
+                scales: { x: { stacked: true }, y: { stacked: true, title: { display: true, text: '% of Time' } } },
+                plugins: { ...tooltipTitleCallback.plugins, legend: { position: 'bottom' } }
+            }
+        };
+        
+        const skillChart = new Chart(document.getElementById('skillChart'), skillChartConfig);
+        const anxietyChart = new Chart(document.getElementById('anxietyChart'), anxietyChartConfig);
+        const workloadChart = new Chart(document.getElementById('workloadChart'), workloadChartConfig);
+
+        const skillAnalysisText = document.getElementById('skill-analysis-text');
+        const anxietyAnalysisText = document.getElementById('anxiety-analysis-text');
+        
+        function updateDashboard(cohort) {
+            const data = appData[cohort];
+            skillChart.data.datasets[0].data = data.skill;
+            anxietyChart.data.datasets[0].data = data.anxiety;
+            skillChart.update();
+            anxietyChart.update();
+            skillAnalysisText.textContent = data.skillText;
+            anxietyAnalysisText.textContent = data.anxietyText;
+        }
+
+        document.getElementById('cohort-filter').addEventListener('change', (e) => {
+            updateDashboard(e.target.value);
+        });
+
+        updateDashboard('all');
+
+        // Tabs for Implementation Models
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                tabButtons.forEach(btn => {
+                    btn.classList.remove('active', 'text-[#00A6FB]', 'border-[#00A6FB]');
+                    btn.classList.add('text-gray-500', 'border-transparent');
+                });
+                button.classList.add('active', 'text-[#00A6FB]', 'border-[#00A6FB]');
+                button.classList.remove('text-gray-500', 'border-transparent');
+                
+                const target = button.dataset.target;
+                tabContents.forEach(content => {
+                    if (content.id === target) {
+                        content.classList.remove('hidden');
+                    } else {
+                        content.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        // Active nav link scrolling
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('nav a');
+        
+        const observerOptions = { root: null, rootMargin: "-20% 0px -80% 0px", threshold: 0 };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href').substring(1) === entry.target.id) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => observer.observe(section));
+
+    });
+</script>
+</body>
+</html>
